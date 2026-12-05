@@ -12,6 +12,29 @@ const updateStatusSchema = z.object({
   status: z.enum(['REGISTERED', 'CHECKED_IN', 'ABSENT']),
 });
 
+export async function DELETE(request: Request, { params }: Params) {
+  const session = await auth();
+
+  if (!session || session.user.role !== 'ADMIN') {
+    return NextResponse.json({ error: 'Tidak diizinkan' }, { status: 401 });
+  }
+
+  const { id } = await params;
+
+  try {
+    const deleted = await prisma.registration.deleteMany({ where: { id } });
+
+    if (deleted.count === 0) {
+      return NextResponse.json({ error: 'Pendaftaran tidak ditemukan' }, { status: 404 });
+    }
+
+    return NextResponse.json({ message: 'Pendaftaran peserta berhasil dibatalkan' });
+  } catch (error) {
+    console.error('Cancel registration (admin) error:', error);
+    return NextResponse.json({ error: 'Terjadi kesalahan pada server' }, { status: 500 });
+  }
+}
+
 export async function PATCH(request: Request, { params }: Params) {
   const session = await auth();
 

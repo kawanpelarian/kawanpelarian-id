@@ -2,10 +2,10 @@
 'use client';
 
 import { useState } from 'react';
-import { Download, Loader2, Search } from 'lucide-react';
+import { Download, Loader2, Search, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAdminEvents } from '@/hooks/use-admin-events';
-import { useAdminParticipants, useUpdateAttendanceStatus, type ParticipantRow } from '@/hooks/use-admin-participants';
+import { useAdminParticipants, useUpdateAttendanceStatus, useCancelParticipant, type ParticipantRow } from '@/hooks/use-admin-participants';
 import { AttendanceStatusBadge } from '@/components/admin/attendance-status-badge';
 import { PaymentProofDialog } from '@/components/admin/payment-proof-dialog';
 import { Badge } from '@/components/ui/badge';
@@ -14,6 +14,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { exportPaidParticipantsToExcel, exportPaidParticipantsToPDF } from '@/lib/export-participants';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -55,7 +56,7 @@ export default function AdminParticipantsPage() {
   const { data, isLoading, isFetching, refetch } = useAdminParticipants(selectedEventId, appliedSearch, statusFilter, paymentFilter);
   const selectedEvent = events?.find((event) => event.id === selectedEventId);
   const isPaidEvent = (selectedEvent?.price ?? 0) > 0;
-  const columnCount = isPaidEvent ? 7 : 6;
+  const columnCount = isPaidEvent ? 8 : 7;
   const [isExporting, setIsExporting] = useState(false);
 
   const handleExport = async (type: 'pdf' | 'excel') => {
@@ -84,6 +85,8 @@ export default function AdminParticipantsPage() {
     }
   };
   const updateStatus = useUpdateAttendanceStatus();
+  const cancelParticipant = useCancelParticipant();
+  const [cancelTarget, setCancelTarget] = useState<ParticipantRow | null>(null);
 
   const sortedRegistrations = sortData(data?.registrations ?? [], sortOption, {
     dateField: 'registeredAt',
@@ -95,6 +98,18 @@ export default function AdminParticipantsPage() {
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setAppliedSearch(searchInput);
+  };
+
+  const handleCancelParticipant = () => {
+    if (!cancelTarget) return;
+
+    cancelParticipant.mutate(cancelTarget.id, {
+      onSuccess: () => {
+        toast.success('Pendaftaran peserta dibatalkan');
+        setCancelTarget(null);
+      },
+      onError: (error) => toast.error(error.message),
+    });
   };
 
   const handleStatusChange = (registrationId: string, status: string) => {
@@ -236,6 +251,7 @@ export default function AdminParticipantsPage() {
                   {isPaidEvent && <TableHead>Pembayaran</TableHead>}
                   <TableHead>Status</TableHead>
                   <TableHead>Ubah Status</TableHead>
+                  <TableHead className="w-12" />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -264,6 +280,9 @@ export default function AdminParticipantsPage() {
                       </TableCell>
                       <TableCell>
                         <Skeleton className="h-8 w-24" />
+                      </TableCell>
+                      <TableCell>
+                        <Skeleton className="h-8 w-8" />
                       </TableCell>
                     </TableRow>
                   ))
@@ -302,6 +321,11 @@ export default function AdminParticipantsPage() {
                           <option value="ABSENT">Tidak Hadir</option>
                         </select>
                       </TableCell>
+                      <TableCell>
+                        <Button type="button" variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => setCancelTarget(reg)}>
+                          <Trash2 size={14} />
+                        </Button>
+                      </TableCell>
                     </TableRow>
                   ))
                 ) : (
@@ -314,6 +338,25 @@ export default function AdminParticipantsPage() {
               </TableBody>
             </Table>
           </div>
+
+          <AlertDialog open={!!cancelTarget} onOpenChange={(open) => !open && setCancelTarget(null)}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Batalkan pendaftaran peserta?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Pendaftaran {cancelTarget?.member.name} akan dihapus dan kuota event kembali terbuka.
+                  {cancelTarget?.paymentStatus === 'VERIFIED' && isPaidEvent ? ' Pembayarannya sudah lunas, jadi urus refund secara manual.' : ''}
+                  {cancelTarget?.status === 'CHECKED_IN' ? ' Peserta ini sudah tercatat hadir.' : ''}
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Tidak</AlertDialogCancel>
+                <AlertDialogAction onClick={handleCancelParticipant} disabled={cancelParticipant.isPending}>
+                  Ya, Batalkan
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
 
           <PaymentProofDialog registration={proofRegistration} onClose={() => setProofRegistration(null)} />
 

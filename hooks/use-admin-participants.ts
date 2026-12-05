@@ -74,6 +74,26 @@ export function useUpdateAttendanceStatus() {
   });
 }
 
+export function useCancelParticipant() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (registrationId: string) => {
+      const res = await fetch(`/api/admin/registrations/${registrationId}`, { method: 'DELETE' });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? 'Gagal membatalkan pendaftaran');
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-participants'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-events'] });
+      queryClient.invalidateQueries({ queryKey: ['public-events'] });
+      queryClient.invalidateQueries({ queryKey: ['my-events'] });
+    },
+  });
+}
+
 export function useUpdatePaymentStatus() {
   const queryClient = useQueryClient();
 
