@@ -15,60 +15,40 @@ export function QrScannerView() {
   const streamRef = useRef<MediaStream | null>(null);
   const frameRef = useRef<number | null>(null);
   const busyRef = useRef(false);
+  const runRef = useRef(0);
 
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [result, setResult] = useState<ScanResult | null>(null);
-  const scan = useScanCheckIn();
+  const { mutateAsync, isPending } = useScanCheckIn();
+
+  // mutateAsync stabil, tapi disimpan di ref supaya efek kamera tidak ikut restart saat render ulang
+  const mutateRef = useRef(mutateAsync);
+  mutateRef.current = mutateAsync;
 
   const stopCamera = useCallback(() => {
+    runRef.current += 1;
     if (frameRef.current) cancelAnimationFrame(frameRef.current);
+    frameRef.current = null;
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
   }, []);
 
-  const handleToken = useCallback(
-    async (token: string) => {
-      busyRef.current = true;
+  const handleToken = useCallback(async (token: string) => {
+    busyRef.current = true;
 
-      try {
-        const data = await scan.mutateAsync(token);
-        setResult(data);
-        if (navigator.vibrate) navigator.vibrate(data.ok ? 120 : [80, 60, 80]);
-      } catch {
-        setResult({ ok: false, code: "NETWORK", message: "Koneksi bermasalah, coba scan lagi" });
-      }
-    },
-    [scan]
-  );
-
-  const tick = useCallback(() => {
-    const video = videoRef.current;
-    const canvas = canvasRef.current;
-
-    if (video && canvas && video.readyState === video.HAVE_ENOUGH_DATA && !busyRef.current) {
-      const width = video.videoWidth;
-      const height = video.videoHeight;
-      canvas.width = width;
-      canvas.height = height;
-
-      const ctx = canvas.getContext("2d", { willReadFrequently: true });
-
-      if (ctx) {
-        ctx.drawImage(video, 0, 0, width, height);
-        const code = jsQR(ctx.getImageData(0, 0, width, height).data, width, height, {
-          inversionAttempts: "dontInvert",
-        });
-
-        if (code?.data) {
-          void handleToken(code.data);
-        }
-      }
+    try {
+      const data = await mutateRef.current(token);
+      setResult(data);
+      if (navigator.vibrate) navigator.vibrate(data.ok ? 120 : [80, 60, 80]);
+    } catch {
+      setResult({ ok: false, code: "NETWORK", message: "Koneksi bermasalah, coba scan lagi" });
     }
-
-    frameRef.current = requestAnimationFrame(tick);
-  }, [handleToken]);
+  }, []);
 
   const startCamera = useCallback(async () => {
+    stopCamera();
+    const run = runRef.current;
     setCameraError(null);
 
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -76,24 +56,79 @@ export function QrScannerView() {
       return;
     }
 
+    let stream: MediaStream;
+
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
+      stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: { ideal: "environment" } },
         audio: false,
       });
+    } catch (error) {
+      if (run !== runRef.current) return;
 
-      streamRef.current = stream;
+      const name = error instanceof DOMException ? error.name : "";
 
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
+      if (name === "NotAllowedError" || name === "SecurityError") {
+        setCameraError("Akses kamera ditolak. Izinkan kamera di pengaturan browser lalu coba lagi");
+      } else if (name === "NotFoundError" || name === "OverconstrainedError") {
+        setCameraError("Kamera tidak ditemukan di perangkat ini");
+      } else {
+        setCameraError("Kamera tidak bisa dibuka. Tutup aplikasi lain yang memakai kamera lalu coba lagi");
+      }
+      return;
+    }
+
+    // Komponen sudah ditutup atau kamera di-restart selagi menunggu izin
+    if (run !== runRef.current) {
+      stream.getTracks().forEach((track) => track.stop());
+      return;
+    }
+
+    streamRef.current = stream;
+
+    const video = videoRef.current;
+    if (!video) return;
+
+    video.srcObject = stream;
+
+    try {
+      await video.play();
+    } catch {
+      // play() bisa terpotong saat video di-reload, aman diabaikan selama stream masih aktif
+    }
+
+    if (run !== runRef.current) return;
+
+    const tick = () => {
+      if (run !== runRef.current) return;
+
+      const canvas = canvasRef.current;
+
+      if (canvas && video.readyState === video.HAVE_ENOUGH_DATA && video.videoWidth > 0 && !busyRef.current) {
+        const width = video.videoWidth;
+        const height = video.videoHeight;
+        canvas.width = width;
+        canvas.height = height;
+
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+        if (ctx) {
+          ctx.drawImage(video, 0, 0, width, height);
+          const code = jsQR(ctx.getImageData(0, 0, width, height).data, width, height, {
+            inversionAttempts: "dontInvert",
+          });
+
+          if (code?.data) {
+            void handleToken(code.data);
+          }
+        }
       }
 
       frameRef.current = requestAnimationFrame(tick);
-    } catch {
-      setCameraError("Akses kamera ditolak. Izinkan kamera di pengaturan browser lalu coba lagi");
-    }
-  }, [tick]);
+    };
+
+    frameRef.current = requestAnimationFrame(tick);
+  }, [handleToken, stopCamera]);
 
   useEffect(() => {
     void startCamera();
@@ -115,7 +150,7 @@ export function QrScannerView() {
           <div className="pointer-events-none absolute inset-8 rounded-xl border-2 border-white/70" />
         )}
 
-        {scan.isPending && (
+        {isPending && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/50">
             <Loader2 className="animate-spin text-white" size={32} />
           </div>
