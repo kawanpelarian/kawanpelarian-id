@@ -32,7 +32,6 @@ export function PublicProfileCard() {
     instagram: '',
     strava: '',
     tiktok: '',
-    isProfileHidden: false,
   });
 
   useEffect(() => {
@@ -42,7 +41,6 @@ export function PublicProfileCard() {
         instagram: settings.instagram ?? '',
         strava: settings.strava ?? '',
         tiktok: settings.tiktok ?? '',
-        isProfileHidden: settings.isProfileHidden,
       });
     }
   }, [settings]);
@@ -144,14 +142,6 @@ export function PublicProfileCard() {
             {social.key === 'strava' && stravaInvalid && <p className="text-xs text-destructive">{STRAVA_ERROR}</p>}
           </div>
         ))}
-
-        <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3">
-          <input type="checkbox" className="mt-0.5 h-4 w-4 accent-brandNavy" checked={form.isProfileHidden} onChange={(e) => setForm({ ...form, isProfileHidden: e.target.checked })} />
-          <span className="space-y-0.5">
-            <span className="block text-sm font-medium">Sembunyikan profil saya</span>
-            <span className="block text-xs text-muted-foreground">Profilmu tidak muncul di daftar member dan tidak bisa dibuka member lain.</span>
-          </span>
-        </label>
 
         <div className="flex gap-2">
           <Button type="button" className="flex-1" onClick={handleSave} disabled={save.isPending || stravaInvalid}>

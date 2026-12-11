@@ -29,12 +29,11 @@ export async function GET(_request: Request, { params }: Params) {
       instagram: true,
       strava: true,
       tiktok: true,
-      isProfileHidden: true,
       createdAt: true,
     },
   });
 
-  if (!member || (member.isProfileHidden && !isSelf)) {
+  if (!member) {
     return NextResponse.json({ error: 'Profil tidak ditemukan' }, { status: 404 });
   }
 

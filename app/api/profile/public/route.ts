@@ -12,7 +12,6 @@ const select = {
   instagram: true,
   strava: true,
   tiktok: true,
-  isProfileHidden: true,
 } as const;
 
 export async function GET() {
@@ -45,7 +44,7 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'Data tidak valid' }, { status: 400 });
     }
 
-    const { bio, instagram, strava, tiktok, isProfileHidden } = parsed.data;
+    const { bio, instagram, strava, tiktok } = parsed.data;
 
     const member = await prisma.member.update({
       where: { id: session.user.id },
@@ -54,7 +53,6 @@ export async function PATCH(request: Request) {
         instagram: instagram || null,
         strava: strava || null,
         tiktok: tiktok || null,
-        isProfileHidden,
       },
       select,
     });

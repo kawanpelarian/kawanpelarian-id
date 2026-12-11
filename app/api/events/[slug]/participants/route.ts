@@ -30,13 +30,13 @@ export async function GET(request: Request, { params }: Params) {
       status: true,
       registeredAt: true,
       memberId: true,
-      member: { select: { name: true, isProfileHidden: true } },
+      member: { select: { name: true } },
     },
     orderBy: { registeredAt: 'asc' },
   });
 
   // Total kehadiran tiap peserta (dari semua event) buat ikon lencana.
-  // memberId hanya dikirim ke member yang login, dan hanya untuk profil yang tidak disembunyikan.
+  // memberId hanya dikirim ke member yang login.
   const attendance = await prisma.registration.groupBy({
     by: ['memberId'],
     where: {
@@ -51,7 +51,7 @@ export async function GET(request: Request, { params }: Params) {
     registrations: registrations.map(({ memberId, member, ...rest }) => ({
       ...rest,
       member: { name: member.name },
-      profileId: isMember && !member.isProfileHidden ? memberId : null,
+      profileId: isMember ? memberId : null,
       attendedCount: attendedByMember.get(memberId) ?? 0,
     })),
   });

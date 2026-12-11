@@ -23,7 +23,6 @@ export const publicProfileSchema = z.object({
     .refine((value) => normalizeStravaUrl(value) !== null, STRAVA_ERROR)
     .transform((value) => normalizeStravaUrl(value) ?? ''),
   tiktok: handleField(TIKTOK_PATTERN, 'TikTok'),
-  isProfileHidden: z.boolean(),
 });
 
 export type PublicProfileInput = z.input<typeof publicProfileSchema>;

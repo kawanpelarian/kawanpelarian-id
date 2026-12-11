@@ -22,7 +22,6 @@ export interface MemberProfileDetail {
   instagram: string | null;
   strava: string | null;
   tiktok: string | null;
-  isProfileHidden: boolean;
   createdAt: string;
   attendedCount: number;
   isSelf: boolean;

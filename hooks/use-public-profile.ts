@@ -8,7 +8,6 @@ export interface PublicProfileSettings {
   instagram: string | null;
   strava: string | null;
   tiktok: string | null;
-  isProfileHidden: boolean;
 }
 
 export function usePublicProfileSettings() {

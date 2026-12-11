@@ -19,7 +19,6 @@ export async function GET(request: Request) {
   const page = Math.max(1, Number(searchParams.get('page')) || 1);
 
   const where = {
-    isProfileHidden: false,
     ...(search && { name: { contains: search, mode: 'insensitive' as const } }),
   };
 
@@ -29,7 +28,7 @@ export async function GET(request: Request) {
     prisma.member.count({ where }),
     prisma.$queryRaw<{ id: string }[]>`
       SELECT id FROM members
-      WHERE "isProfileHidden" = false AND name ILIKE ${pattern}
+      WHERE name ILIKE ${pattern}
       ORDER BY LOWER(REGEXP_REPLACE(name, '^[^[:alpha:]]+', '')) COLLATE "C" ASC, id ASC
       LIMIT ${PAGE_SIZE} OFFSET ${(page - 1) * PAGE_SIZE}
     `,

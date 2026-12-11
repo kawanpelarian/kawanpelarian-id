@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { ArrowLeft, ExternalLink, EyeOff } from 'lucide-react';
+import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { useMemberProfile } from '@/hooks/use-members';
 import { toTitleCase } from '@/lib/format-name';
 import { BADGES, getEarnedBadges, getTopBadge } from '@/lib/badges';
@@ -36,7 +36,7 @@ export default function MemberProfilePage() {
   if (isError || !data) {
     return (
       <div className="mx-auto max-w-md space-y-4 px-4 py-16 text-center">
-        <p className="text-sm text-muted-foreground">Profil tidak ditemukan atau disembunyikan oleh pemiliknya.</p>
+        <p className="text-sm text-muted-foreground">Profil tidak ditemukan.</p>
         <Button variant="outline" render={<Link href="/members" />} nativeButton={false}>
           Kembali ke daftar member
         </Button>
@@ -60,13 +60,6 @@ export default function MemberProfilePage() {
         <ArrowLeft size={14} />
         Kembali
       </button>
-
-      {member.isSelf && member.isProfileHidden && (
-        <div className="flex items-start gap-3 rounded-xl border border-border bg-muted p-3">
-          <EyeOff size={16} className="mt-0.5 shrink-0 text-muted-foreground" />
-          <p className="text-xs text-muted-foreground">Profilmu sedang disembunyikan. Hanya kamu yang bisa melihat halaman ini.</p>
-        </div>
-      )}
 
       <div className="flex flex-col items-center gap-3 text-center">
         <MemberAvatar name={name} avatarUrl={member.avatarUrl} size="lg" zoomable />

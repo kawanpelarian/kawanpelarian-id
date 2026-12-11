@@ -44,7 +44,7 @@ export default function PrivacyPolicyPage() {
             <li>Memproses pendaftaran akun dan event</li>
             <li>Mengirim email konfirmasi terkait event yang kamu ikuti (tiket pendaftaran dan check-in)</li>
             <li>Menampilkan nama kamu di daftar peserta event, beserta status hadir dan lencana kehadiran (kalau kamu daftar dan, untuk event berbayar, pembayarannya sudah terverifikasi)</li>
-            <li>Menampilkan profil publik kamu hanya kalau kamu sendiri yang mengaktifkannya lewat halaman Profil</li>
+            <li>Menampilkan profil kamu (nama, foto, bio, tautan sosial yang kamu isi, dan riwayat kehadiran event) ke sesama member yang login. Email dan nomor HP tidak ditampilkan</li>
             <li>Memproses pesanan merchandise dan verifikasi pembayaran</li>
             <li>Memverifikasi pembayaran event berbayar, lalu mengirim tiket atau kabar penolakan lewat email</li>
             <li>Mengirim pengumuman penting lewat email, misalnya info event berikutnya buat pembeli merchandise</li>
