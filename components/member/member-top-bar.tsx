@@ -8,6 +8,7 @@ import { UserRound, LogOut, ShoppingCart } from 'lucide-react';
 import { Logo } from '@/components/logo';
 import { useCartStore } from '@/store/cart-store';
 import { Button } from '@/components/ui/button';
+import { PhoneWarning } from '@/components/member/phone-warning';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 export function MemberTopBar() {
@@ -22,11 +23,12 @@ export function MemberTopBar() {
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-background px-4">
-      <Link href="/" className="flex h-10 items-center">
-        <Logo width={114} height={114} className="h-10 w-auto object-contain" />
+      <Link href="/" className="flex h-7 items-center">
+        <Logo width={28} height={28} />
       </Link>
 
       <div className="flex items-center gap-1">
+        <PhoneWarning />
         <Button variant="ghost" size="icon" className="relative" render={<Link href="/checkout" />} nativeButton={false}>
           <ShoppingCart size={18} />
           {cartCount > 0 && <span className="absolute right-0.5 top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-brandYellow text-[10px] font-semibold text-brandNavy">{cartCount > 9 ? '9+' : cartCount}</span>}

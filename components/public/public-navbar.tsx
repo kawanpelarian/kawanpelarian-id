@@ -7,6 +7,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useSession, signOut } from 'next-auth/react';
 import { toast } from 'sonner';
 import { useMediaQuery } from 'usehooks-ts';
+import { PhoneWarning } from '@/components/member/phone-warning';
 import { Menu, UserRound, CalendarCheck2, LogOut, ShoppingCart } from 'lucide-react';
 import { Logo } from '@/components/logo';
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -32,7 +33,7 @@ const sectionIds = menuItems.map((item) => item.homeSectionId).filter((id): id i
 const navButtonOutlineClass =
   'rounded-full border border-primaryBlack bg-transparent px-5 text-primaryBlack transition-colors duration-300 hover:bg-primaryBlack hover:text-primaryWhite dark:border-primaryWhite dark:text-primaryWhite dark:hover:bg-primaryWhite dark:hover:text-primaryBlack';
 
-const navButtonSolidClass = 'rounded-full border-0 bg-primaryBlack px-5 text-primaryWhite transition-colors duration-300 hover:bg-primaryBlack/90 dark:bg-primaryWhite dark:text-primaryBlack dark:hover:bg-primaryWhite/90';
+const navButtonSolidClass = 'rounded-full border-0 bg-brandYellow px-5 text-brandNavy transition-colors duration-300 hover:bg-brandYellow/90';
 
 export function PublicNavbar() {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
@@ -131,9 +132,7 @@ export function PublicNavbar() {
                     <>
                       <div className="flex items-center gap-2 rounded-md border border-border px-3 py-2.5">
                         <UserRound size={16} className="text-muted-foreground" />
-                        <Link href={`/profile`} className="text-sm font-medium text-primaryBlack dark:text-primaryWhite">
-                          {session?.user.name}
-                        </Link>
+                        <span className="text-sm font-medium text-primaryBlack dark:text-primaryWhite">{session?.user.name}</span>
                       </div>
                       <Button variant="outline" className={cn('w-full', navButtonOutlineClass)} render={<Link href="/my-events" />} nativeButton={false} onClick={() => setIsSheetOpen(false)}>
                         <CalendarCheck2 size={16} />
@@ -162,8 +161,8 @@ export function PublicNavbar() {
 
         {/* Tengah: logo */}
         <div className="flex justify-center">
-          <Link href="/" className="flex h-10 items-center">
-            <Logo width={114} height={114} className="h-10 w-auto object-contain" />
+          <Link href="/" className="flex h-8 items-center">
+            <Logo width={114} height={32} className="h-8 w-auto object-contain" />
           </Link>
         </div>
 
@@ -174,14 +173,11 @@ export function PublicNavbar() {
               {isLoggedIn && (
                 <Button variant="ghost" size="icon" className="relative" render={<Link href="/checkout" />} nativeButton={false}>
                   <ShoppingCart size={18} />
-                  {cartCount > 0 && (
-                    <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primaryBlack text-[10px] font-semibold text-primaryWhite dark:bg-primaryWhite dark:text-primaryBlack">
-                      {cartCount > 9 ? '9+' : cartCount}
-                    </span>
-                  )}
+                  {cartCount > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-brandYellow text-[10px] font-semibold text-brandNavy">{cartCount > 9 ? '9+' : cartCount}</span>}
                 </Button>
               )}
               <ThemeToggle />
+              {isLoggedIn && <PhoneWarning />}
               {isLoggedIn ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger render={<Button variant="ghost" size="icon" />}>
@@ -216,11 +212,7 @@ export function PublicNavbar() {
               {isLoggedIn && (
                 <Button variant="ghost" size="icon" className="relative" render={<Link href="/checkout" />} nativeButton={false}>
                   <ShoppingCart size={18} />
-                  {cartCount > 0 && (
-                    <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primaryBlack text-[10px] font-semibold text-primaryWhite dark:bg-primaryWhite dark:text-primaryBlack">
-                      {cartCount > 9 ? '9+' : cartCount}
-                    </span>
-                  )}
+                  {cartCount > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-brandYellow text-[10px] font-semibold text-brandNavy">{cartCount > 9 ? '9+' : cartCount}</span>}
                 </Button>
               )}
               <ThemeToggle />

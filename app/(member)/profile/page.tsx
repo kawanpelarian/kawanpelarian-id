@@ -15,6 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { BadgesCard } from '@/components/member/badges-card';
 import { PublicProfileCard } from '@/components/member/public-profile-card';
 import { ShareProfileCard } from '@/components/member/share-profile-card';
+import { DeleteAccountCard } from '@/components/member/delete-account-card';
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -110,6 +111,8 @@ export default function ProfilePage() {
         <LogOut size={16} />
         Keluar
       </Button>
+
+      {profile && <DeleteAccountCard hasPassword={profile.hasPassword} />}
     </div>
   );
 }

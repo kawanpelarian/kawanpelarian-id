@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X, CalendarCheck2, History, Search, Home, ShoppingBag, Shirt, Users, UserRound, ScanLine } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { PhoneWarning } from '@/components/member/phone-warning';
 import { cn } from '@/lib/utils';
 import { useScanAccess } from '@/hooks/use-scan';
 
@@ -33,7 +34,10 @@ export function MemberBottomMenu() {
     <>
       {/* Bottom bar dengan background, tombol di dalamnya tetap polos */}
       <div className="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-between border-t border-border bg-background px-4 py-3">
-        <ThemeToggle />
+        <div className="flex items-center gap-1">
+          <ThemeToggle />
+          <PhoneWarning />
+        </div>
         <button type="button" onClick={() => setIsOpen((prev) => !prev)} className="flex h-9 w-9 items-center justify-center text-primaryBlack dark:text-primaryWhite">
           {isOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
