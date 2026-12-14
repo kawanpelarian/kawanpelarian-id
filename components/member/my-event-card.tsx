@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { useScanAccess } from '@/hooks/use-scan';
+import { useNow } from '@/hooks/use-now';
 import { CheckInQr } from '@/components/member/check-in-qr';
 import type { MyRegistration } from '@/hooks/use-my-events';
 
@@ -31,7 +32,10 @@ export function MyEventCard({ registration, onCancel, onCheckIn, isCheckingIn, i
   // Status check-in dihitung di server (lib/check-in-window.ts) supaya
   // konsisten dengan validasi saat check-in, tidak tergantung jam perangkat
   const { data: isStaff } = useScanAccess();
-  const canCheckIn = registration.checkInOpen;
+  const now = useNow();
+  const opensAt = registration.checkInOpensAt ? new Date(registration.checkInOpensAt) : null;
+  const closesAt = registration.checkInClosesAt ? new Date(registration.checkInClosesAt) : null;
+  const canCheckIn = !!opensAt && !!closesAt && now >= opensAt && now <= closesAt;
   const isPaid = event.price > 0;
   const paymentStatus = registration.paymentStatus;
   const paymentLocked = isPaid && paymentStatus === 'VERIFIED';

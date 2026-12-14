@@ -10,6 +10,8 @@ export interface MyRegistration {
   started: boolean;
   checkInOpen: boolean;
   checkInToken: string | null;
+  checkInOpensAt: string | null;
+  checkInClosesAt: string | null;
   event: {
     id: string;
     name: string;
@@ -39,6 +41,7 @@ export function useMyEvents(refetchInterval: number | false = false) {
     queryKey: ['my-events'],
     queryFn: fetchMyEvents,
     refetchInterval,
+    refetchOnWindowFocus: true,
   });
 }
 

@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { getEventDateTime } from '@/lib/get-event-datetime';
-import { isCheckInOpen } from '@/lib/check-in-window';
+import { getCheckInWindow, isCheckInOpen } from '@/lib/check-in-window';
 import { createCheckInToken } from '@/lib/checkin-qr';
 
 // Wajib, biar Next.js gak nge-cache response ini. Meskipun route ini manggil
@@ -33,11 +33,16 @@ export async function GET() {
   const withFlags = registrations.map((r) => {
     const checkInOpen = r.status === 'REGISTERED' && r.paymentStatus === 'VERIFIED' && isCheckInOpen(r.event, now);
 
+    const eligible = r.status === 'REGISTERED' && r.paymentStatus === 'VERIFIED';
+    const window = getCheckInWindow(r.event);
+
     return {
       ...r,
       started: getEventDateTime(r.event.eventDate, r.event.eventTime) < now,
       checkInOpen,
-      checkInToken: checkInOpen ? createCheckInToken(r.id) : null,
+      checkInToken: eligible ? createCheckInToken(r.id) : null,
+      checkInOpensAt: eligible ? window.opensAt.toISOString() : null,
+      checkInClosesAt: eligible ? window.closesAt.toISOString() : null,
     };
   });
 

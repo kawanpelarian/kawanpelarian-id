@@ -17,6 +17,7 @@ import { AttendanceBadgeIcon } from '@/components/member/attendance-badge';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useScanAccess } from '@/hooks/use-scan';
+import { useNow } from '@/hooks/use-now';
 import { CheckInQr } from '@/components/member/check-in-qr';
 import { EventPaymentForm } from '@/components/public/event-payment-form';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -37,6 +38,7 @@ export function EventDetailClient() {
   const cancelRegistration = useCancelRegistration();
   const checkIn = useCheckIn();
   const { data: isStaff } = useScanAccess();
+  const now = useNow();
 
   const handleCancel = () => {
     if (!event?.myRegistrationId) return;
@@ -48,6 +50,11 @@ export function EventDetailClient() {
       onError: (error) => toast.error(error.message),
     });
   };
+  const opensAt = event?.checkInOpensAt ? new Date(event.checkInOpensAt) : null;
+  const closesAt = event?.checkInClosesAt ? new Date(event.checkInClosesAt) : null;
+  const qrWindowOpen = !!opensAt && !!closesAt && now >= opensAt && now <= closesAt;
+  const qrNotYetOpen = !!opensAt && now < opensAt;
+
   const handleCheckIn = () => {
     if (!event) return;
 
@@ -238,9 +245,11 @@ export function EventDetailClient() {
           </Button>
         )}
 
-        {session && event.checkInOpen && event.checkInToken && !isStaff && <CheckInQr token={event.checkInToken} eventName={event.name} />}
+        {session && event.checkInToken && !isStaff && qrWindowOpen && <CheckInQr token={event.checkInToken} eventName={event.name} />}
 
-        {session && event.checkInOpen && isStaff && (
+        {session && event.checkInToken && qrNotYetOpen && <p className="text-center text-xs text-muted-foreground">QR check-in akan muncul 30 menit sebelum acara dimulai</p>}
+
+        {session && event.checkInToken && qrWindowOpen && isStaff && (
           <Button type="button" size="lg" className="w-full" onClick={handleCheckIn} disabled={checkIn.isPending}>
             {checkIn.isPending ? <Loader2 size={16} className="animate-spin" /> : 'Check-in Sekarang (Panitia)'}
           </Button>

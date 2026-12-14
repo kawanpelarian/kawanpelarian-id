@@ -26,6 +26,8 @@ export interface PublicEventDetail extends PublicEvent {
   myProofUrl: string | null;
   checkInOpen: boolean;
   checkInToken: string | null;
+  checkInOpensAt: string | null;
+  checkInClosesAt: string | null;
   route: {
     points: unknown;
     distanceKm: number;
@@ -72,6 +74,7 @@ export function useEventDetail(slug: string) {
     queryKey: ['public-events', slug, identityKey],
     queryFn: () => fetchEventDetail(slug),
     enabled: !!slug && status !== 'loading',
+    refetchOnWindowFocus: true,
   });
 }
 
